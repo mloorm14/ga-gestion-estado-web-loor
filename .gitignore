@@ -1,0 +1,15 @@
+# Spring Boot (proyecto Maven)
+spring-boot/target/
+spring-boot/.mvn/
+
+# PHP - sesiones locales / archivos temporales
+php/sessions/
+php/sess_*
+*.session
+
+# IDE / SO
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
