@@ -1,26 +1,7 @@
 package com.uteq.carrito.model;
 
-public class Producto {
+import java.io.Serializable;
 
-    private final int id;
-    private final String nombre;
-    private final double precio;
-
-    public Producto(int id, String nombre, double precio) {
-        this.id = id;
-        this.nombre = nombre;
-        this.precio = precio;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public double getPrecio() {
-        return precio;
-    }
+public record Producto(String nombre, double precio) implements Serializable {
+    private static final long serialVersionUID = 1L;
 }

@@ -35,7 +35,7 @@ public class CarritoController {
 
         double total = carrito.entrySet().stream()
                 .filter(e -> catalogo.containsKey(e.getKey()))
-                .mapToDouble(e -> catalogo.get(e.getKey()).getPrecio() * e.getValue())
+                .mapToDouble(e -> catalogo.get(e.getKey()).precio() * e.getValue())
                 .sum();
 
         return renderizarPagina(catalogo, carrito, total);
@@ -96,10 +96,11 @@ public class CarritoController {
             .append("<h1>🛒 Carrito de Compras (Spring Boot + Sesión HTTP)</h1>")
             .append("<h2>Catálogo de productos</h2><table><thead><tr><th>Producto</th><th>Precio</th><th>Acción</th></tr></thead><tbody>");
 
-        for (Producto p : catalogo.values()) {
-            html.append("<tr><td>").append(p.getNombre()).append("</td>")
-                .append("<td>$").append(String.format(Locale.US, "%.2f", p.getPrecio())).append("</td>")
-                .append("<td><a class=\"btn btn-agregar\" href=\"/agregar?id=").append(p.getId()).append("\">Agregar</a></td></tr>");
+        for (Map.Entry<Integer, Producto> entry : catalogo.entrySet()) {
+            Producto p = entry.getValue();
+            html.append("<tr><td>").append(p.nombre()).append("</td>")
+                .append("<td>$").append(String.format(Locale.US, "%.2f", p.precio())).append("</td>")
+                .append("<td><a class=\"btn btn-agregar\" href=\"/agregar?id=").append(entry.getKey()).append("\">Agregar</a></td></tr>");
         }
         html.append("</tbody></table><h2>Contenido del carrito</h2>");
 
@@ -111,11 +112,11 @@ public class CarritoController {
                 Producto p = catalogo.get(entry.getKey());
                 if (p == null) continue;
                 int cantidad = entry.getValue();
-                html.append("<tr><td>").append(p.getNombre()).append("</td>")
-                    .append("<td>$").append(String.format(Locale.US, "%.2f", p.getPrecio())).append("</td>")
+                html.append("<tr><td>").append(p.nombre()).append("</td>")
+                    .append("<td>$").append(String.format(Locale.US, "%.2f", p.precio())).append("</td>")
                     .append("<td>").append(cantidad).append("</td>")
-                    .append("<td>$").append(String.format(Locale.US, "%.2f", p.getPrecio() * cantidad)).append("</td>")
-                    .append("<td><a class=\"btn btn-eliminar\" href=\"/eliminar?id=").append(p.getId()).append("\">Quitar</a></td></tr>");
+                    .append("<td>$").append(String.format(Locale.US, "%.2f", p.precio() * cantidad)).append("</td>")
+                    .append("<td><a class=\"btn btn-eliminar\" href=\"/eliminar?id=").append(entry.getKey()).append("\">Quitar</a></td></tr>");
             }
             html.append("</tbody></table>")
                 .append("<p class=\"total\">Total: $").append(String.format(Locale.US, "%.2f", total)).append("</p>")

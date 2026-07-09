@@ -16,7 +16,7 @@ practica-sesiones-carrito/
 
 ## 1. Correr la parte PHP
 
-**Requisitos**: PHP 7.3+ (por `samesite` en `session_set_cookie_params`).
+**Requisitos**: PHP 7.3+ (por `session.cookie_samesite` vía `ini_set`).
 
 Desde la carpeta `php/`, usando el servidor embebido de PHP:
 
@@ -48,7 +48,7 @@ Luego abrir [http://localhost:8080/](http://localhost:8080/) en el navegador.
 - `GET /agregar?id=<id>` agrega una unidad del producto al carrito.
 - `GET /eliminar?id=<id>` quita una unidad del producto.
 - `GET /limpiar` vacía el carrito.
-- El estado vive en `HttpSession` (cookie `JSESSIONID`), configurado en `src/main/resources/application.properties`.
+- El estado vive en `HttpSession` (cookie `CARRITO_SESSION`, no el `JSESSIONID` por defecto), configurado en `src/main/resources/application.yml`.
 
 Para generar el JAR ejecutable:
 
@@ -65,4 +65,7 @@ java -jar target/carrito-1.0.0.jar
 
 ## Notas de seguridad
 
-Ambas implementaciones dejan la cookie de sesión con `Secure=false` porque corren sobre HTTP en `localhost`. **Debe activarse `Secure=true` antes de cualquier despliegue en producción sobre HTTPS.** Ver detalle en [docs/flags-seguridad.md](docs/flags-seguridad.md).
+- **PHP** ya tiene `session.cookie_secure = '1'` activo en `configuracion.php`. Como `php -S` sirve por HTTP plano, el navegador no mostrará el flag `Secure` en DevTools en local — eso es esperado, no un error. En producción con HTTPS se aplicaría normalmente sin tocar código.
+- **Spring Boot** deja `secure: false` en `application.yml` porque el entorno de práctica corre sobre HTTP local. **Debe activarse `secure: true` antes de cualquier despliegue en producción sobre HTTPS.**
+
+Ver el detalle completo (incluyendo por qué DevTools no siempre refleja lo que envía el servidor) en [docs/flags-seguridad.md](docs/flags-seguridad.md).
