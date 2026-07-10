@@ -10,7 +10,7 @@ Impide que JavaScript en el navegador (`document.cookie`) lea o modifique la coo
 |---|---|---|
 | PHP | `session_set_cookie_params(['httponly' => true])` antes de `session_start()`, o `session.cookie_httponly = 1` en `php.ini` | `true` siempre |
 | ASP.NET Core | `options.Cookie.HttpOnly = true` en `AddSession()` (es el valor por defecto) | `true` siempre |
-| Spring Boot | `server.servlet.session.cookie.http-only=true` en `application.properties` (por defecto `true`) | `true` siempre |
+| Spring Boot | `http-only: true` en `application.yml` (por defecto `true`) | `true` siempre |
 
 ## Secure
 
@@ -22,7 +22,7 @@ Obliga al navegador a enviar la cookie únicamente sobre HTTPS. En texto plano (
 | ASP.NET Core | `options.Cookie.SecurePolicy = CookieSecurePolicy.Always` | `Always` en producción |
 | Spring Boot | `server.servlet.session.cookie.secure=true` | `true` en producción; `false` solo en desarrollo local |
 
-En este repositorio, `php/configuracion.php` fija `ini_set('session.cookie_secure', '1')` y `spring-boot/src/main/resources/application.properties` deja `secure=false` porque el entorno de práctica de Spring Boot corre sobre HTTP local. **`secure` debe estar en `true`/`1` antes de desplegar a producción en ambas plataformas.**
+En este repositorio, `php/configuracion.php` fija `ini_set('session.cookie_secure', '1')` y `spring-boot/src/main/resources/application.yml` deja `secure: false` porque el entorno de práctica de Spring Boot corre sobre HTTP local. **`secure` debe estar en `true`/`1` antes de desplegar a producción en ambas plataformas.**
 
 > **Nota sobre PHP y el servidor de desarrollo (`php -S`):** aunque `cookie_secure` está en `'1'` en el código, si abres el sitio en el navegador y revisas la cookie en DevTools (pestaña Application/Storage → Cookies) **no verás marcado el flag `Secure`**. Esto no es un error de configuración: `php -S localhost:8099` sirve por HTTP plano, no HTTPS, y el navegador simplemente no persiste/muestra el atributo `Secure` en una cookie servida por un origen sin TLS (en la práctica la ignora o el navegador la descarta según el caso). El header `Set-Cookie` que envía PHP sí incluye `secure` — se puede confirmar con `curl -v` contra el servidor, que muestra el atributo tal cual lo manda el servidor sin aplicar la política de descarte del navegador. **En producción, con el sitio servido por HTTPS, este mismo `cookie_secure = '1'` se traduce en el flag `Secure` visible y aplicado normalmente en DevTools**, sin cambiar una sola línea de código.
 
@@ -40,7 +40,7 @@ Controla si la cookie se envía en peticiones que se originan en otro sitio (por
 |---|---|---|
 | PHP | `ini_set('session.cookie_samesite', 'Strict')` antes de `session_start()` (PHP >= 7.3) | `Strict` |
 | ASP.NET Core | `options.Cookie.SameSite = SameSiteMode.Lax` | `Lax` (referencia teórica, no implementado en esta práctica) |
-| Spring Boot | `server.servlet.session.cookie.same-site=lax` | `Lax` |
+| Spring Boot | `same-site: strict` en `application.yml` | `Strict` |
 
 ## Resumen práctico
 
